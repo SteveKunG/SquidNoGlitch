@@ -1,1 +1,1 @@
-* Improved compatibility with mod that modify squid movement goal, closes #45
+* Initial update for 26.4
