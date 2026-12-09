@@ -14,7 +14,7 @@ import net.minecraft.world.entity.animal.AgeableWaterCreature;
 import net.minecraft.world.entity.animal.squid.Squid;
 
 @Mixin(Squid.class)
-public abstract class MixinSquid extends AgeableWaterCreature
+abstract class MixinSquid extends AgeableWaterCreature
 {
     MixinSquid()
     {
@@ -54,7 +54,7 @@ public abstract class MixinSquid extends AgeableWaterCreature
      * <p>Decreasing Y movement vector to {@code 0.15f} which should stop squids become stuck on land.</p>
      */
     @Mixin(targets = "net.minecraft.world.entity.animal.squid.Squid$SquidRandomMovementGoal")
-    public static class SquidRandomMovementGoal_MC132473
+    static class SquidRandomMovementGoal_MC132473
     {
         @ModifyConstant(method = "tick", constant = @Constant(floatValue = 0.2F, ordinal = 1))
         private float squidnoglitch$modifyYMovementSpeed(float oldSpeed)
@@ -71,7 +71,7 @@ public abstract class MixinSquid extends AgeableWaterCreature
      * <p>FYI: I'm not sure what is a Mojang standard for mobs that are far from the player. Since Dolphins and Turtles doesn't freeze their movement when the player is far from them.</p>
      */
     @Mixin(targets = "net.minecraft.world.entity.animal.squid.Squid$SquidRandomMovementGoal")
-    public static class SquidRandomMovementGoal_MC212687
+    static class SquidRandomMovementGoal_MC212687
     {
         @Definition(id = "noActionTime", local = @Local(type = int.class))
         @Expression("noActionTime > 100")
