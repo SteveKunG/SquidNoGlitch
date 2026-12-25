@@ -32,10 +32,7 @@ public class SquidNoGlitchPlugin implements IFMLLoadingPlugin, IEarlyMixinLoader
     }
 
     @Override
-    public void injectData(Map<String, Object> data)
-    {
-
-    }
+    public void injectData(Map<String, Object> data) {}
 
     @Override
     public String getAccessTransformerClass()
