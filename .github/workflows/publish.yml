@@ -2,12 +2,58 @@ name: publish
 on:
   push:
     tags: [ '*' ]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (Example: mc1.7.10-v1.0.1)'
+        required: true
 
 permissions:
   contents: write
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check version matches gradle.properties
+        run: |
+          expected="$(sed -n 's/^modVersion *= *//p' gradle.properties | tr -d '\r')"
+          if [ "$VERSION" != "$expected" ]; then
+            echo "::error::Version '$VERSION' does not match gradle.properties ('$expected')"
+            exit 1
+          fi
+
+      # The release workflow uses the ref name as the version, so a manual run on a branch has to restart on the tag.
+      # Tags created with GITHUB_TOKEN don't trigger the push event.
+      - name: Create version tag
+        if: github.ref_type == 'branch'
+        run: |
+          if tagged="$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$VERSION" --jq .sha 2> /dev/null)"; then
+            if [ "$tagged" != "$GITHUB_SHA" ]; then
+              echo "::error::Tag '$VERSION' already exists on another commit ($tagged)"
+              exit 1
+            fi
+            echo "Tag '$VERSION' already exists on this commit"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$VERSION" -f sha="$GITHUB_SHA"
+          fi
+
+      - name: Run release on the tag
+        if: github.ref_type == 'branch'
+        run: gh workflow run publish.yml --ref "$VERSION" -f version="$VERSION"
+
   release-tags:
+    needs: prepare
+    if: github.ref_type == 'tag'
     uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/release-tags.yml@master
     secrets:
       CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_API_TOKEN }}
