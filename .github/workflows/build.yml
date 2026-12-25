@@ -18,7 +18,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: ~/.gradle/caches
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle') }}
+          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle', '**/gradle.properties', '**/gradle-wrapper.properties') }}
           restore-keys: ${{ runner.os }}-gradle
 
       - name: Validate Gradle Wrapper
@@ -35,5 +35,5 @@ jobs:
         with:
           name: Artifacts
           path: |
-            ./fabric/build/libs/
-            ./neoforge/build/libs/
+            ./fabric/build/libs/*-mc*.jar
+            ./neoforge/build/libs/*-mc*.jar
