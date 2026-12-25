@@ -1,7 +1,7 @@
 package com.stevekung.squidnoglitch;
 
-import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
+import org.slf4j.Logger;
 
 public class SquidNoGlitch
 {
