@@ -5,10 +5,9 @@ Download on [Modrinth](https://modrinth.com/mod/squid-no-glitch)/[CurseForge](ht
 
 ### List of bug fixes for squid
 
-- Adding check to prevent movement de-sync on the client. Which resolves [MC-39263](https://bugs.mojang.com/browse/MC-39263), [MC-58294](https://bugs.mojang.com/browse/MC-58294), [MC-89883](https://bugs.mojang.com/browse/MC-89883), [MC-136421](https://bugs.mojang.com/browse/MC-136421), [MC-212213](https://bugs.mojang.com/browse/MC-212213), [MC-225422](https://bugs.mojang.com/browse/MC-225422) and partially fixes [MC-134626](https://bugs.mojang.com/browse/MC-134626)
-- Fix Levitation effect doesn't apply reset fall distance, no bug reported yet.
-- Adding Slow Falling effect movement vector to squids. And reset fall distance. [MC-167008](https://bugs.mojang.com/browse/MC-167008).
-- Decreasing Y movement vector to `0.15f` which should stop squids become stuck on land. [MC-132473](https://bugs.mojang.com/browse/MC-132473).
+- Adding check to prevent movement de-sync on the client. Which resolves [MC-39263](https://bugs.mojang.com/browse/MC-39263), [MC-58294](https://bugs.mojang.com/browse/MC-58294), [MC-89883](https://bugs.mojang.com/browse/MC-89883), [MC-136421](https://bugs.mojang.com/browse/MC-136421), [MC-212213](https://bugs.mojang.com/browse/MC-212213), [MC-225422](https://bugs.mojang.com/browse/MC-225422) and partially fixes [MC-134626](https://bugs.mojang.com/browse/MC-134626). Only needed for 1.21.1 and older, newer versions have this check in vanilla.
+- Making the Slow Falling effect work on squids, same as other mobs. [MC-167008](https://bugs.mojang.com/browse/MC-167008).
+- Decreasing Y movement vector to `0.175f` which should stop squids become stuck on land. [MC-132473](https://bugs.mojang.com/browse/MC-132473).
 - Removing `getNoActionTime()` check will restore the movement of squid if the player is far from them. [MC-212687](https://bugs.mojang.com/browse/MC-212687).
 
 ### Installation
