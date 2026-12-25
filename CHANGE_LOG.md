@@ -1,1 +1,2 @@
-* Improved compatibility with mod that modify squid movement goal, closes #45
+* Improved MC-167008 fix by apply raw gravity
+* Removed Levitation fix as it no longer necessary
