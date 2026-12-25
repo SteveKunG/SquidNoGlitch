@@ -1,1 +1,1 @@
-* Initial release for 1.7.10
+* Fixed squid position tracker update on client side, closes #48
