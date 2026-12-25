@@ -1,8 +1,7 @@
 package com.stevekung.squidnoglitch.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.*;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.expression.Definition;
 import com.llamalad7.mixinextras.expression.Expression;
@@ -22,41 +21,27 @@ abstract class MixinSquid extends AgeableWaterCreature
     }
 
     /**
-     * <p>Fix Levitation effect doesn't apply reset fall distance, no bug reported yet.</p>
-     */
-    @Inject(method = "aiStep", at = @At(value = "INVOKE", target = "net/minecraft/world/entity/animal/squid/Squid.getEffect(Lnet/minecraft/core/Holder;)Lnet/minecraft/world/effect/MobEffectInstance;"))
-    private void squidnoglitch$resetFallDistanceForLevitation(CallbackInfo info)
-    {
-        this.resetFallDistance();
-    }
-
-    /**
      * <p>Fix for <a href="https://bugs.mojang.com/browse/MC-167008">MC-167008</a></p>
      *
-     * <p>Code taken from <a href="https://bugs.mojang.com/browse/MC-167008">MC-167008</a> and credit to <a href="https://bugs.mojang.com/secure/ViewProfile.jspa?name=Thumpbacker">Thumpbacker</a></p>
+     * <p>Squids apply raw gravity when out of water, which ignores the Slow Falling effect. Limit the gravity while falling, same as {@link net.minecraft.world.entity.LivingEntity#getEffectiveGravity()}.</p>
      *
-     * <p>Adding Slow Falling effect movement vector to squids. And reset fall distance.</p>
+     * <p>Originally based on the fix by <a href="https://bugs.mojang.com/secure/ViewProfile.jspa?name=Thumpbacker">Thumpbacker</a></p>
      */
-    @ModifyVariable(method = "aiStep", at = @At(value = "STORE", ordinal = 0), slice = @Slice(from = @At(value = "FIELD", target = "net/minecraft/world/phys/Vec3.y:D", ordinal = 1)), index = 1, ordinal = 0)
-    private double squidnoglitch$addSlowFallingSpeed(double defaultValue)
+    @ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "net/minecraft/world/entity/animal/squid/Squid.getGravity()D"))
+    private double squidnoglitch$applySlowFallingGravity(double gravity)
     {
-        if (this.hasEffect(MobEffects.SLOW_FALLING))
-        {
-            this.resetFallDistance();
-            return -0.05D * (this.getEffect(MobEffects.SLOW_FALLING).getAmplifier() + 1);
-        }
-        return defaultValue;
+        return this.getDeltaMovement().y <= 0.0D && this.hasEffect(MobEffects.SLOW_FALLING) ? Math.min(gravity, 0.01D) : gravity;
     }
 
     /**
      * <p>Fix for <a href="https://bugs.mojang.com/browse/MC-132473">MC-132473</a></p>
      *
-     * <p>Decreasing Y movement vector to {@code 0.15f} which should stop squids become stuck on land.</p>
+     * <p>Decreasing Y movement vector to {@code 0.175f} which should stop squids become stuck on land.</p>
      */
     @Mixin(targets = "net.minecraft.world.entity.animal.squid.Squid$SquidRandomMovementGoal")
     static class SquidRandomMovementGoal_MC132473
     {
-        @ModifyConstant(method = "tick", constant = @Constant(floatValue = 0.2F, ordinal = 1))
+        @ModifyExpressionValue(method = "tick", at = @At(value = "CONSTANT", args = "floatValue=0.2F", ordinal = 1))
         private float squidnoglitch$modifyYMovementSpeed(float oldSpeed)
         {
             return 0.175f;
@@ -76,7 +61,7 @@ abstract class MixinSquid extends AgeableWaterCreature
         @Definition(id = "noActionTime", local = @Local(type = int.class))
         @Expression("noActionTime > 100")
         @ModifyExpressionValue(method = "tick", at = @At("MIXINEXTRAS:EXPRESSION"))
-        private boolean skipNoActionTime(boolean original)
+        private boolean squidnoglitch$skipNoActionTime(boolean original)
         {
             return false;
         }
