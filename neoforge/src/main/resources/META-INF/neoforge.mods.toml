@@ -18,7 +18,7 @@ config = "mixins.squidnoglitch.json"
 [[dependencies.squidnoglitch]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.4,)"
+versionRange = "[26.4,26.5)"
 ordering = "NONE"
 side = "BOTH"
 
